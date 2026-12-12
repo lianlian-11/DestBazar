@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DestBazar – Handmade &amp; Home-Kitchen Social Marketplace</title>
+<meta name="claude:search" content="DestBazar is a prototype social-commerce marketplace for home cooks and handmade makers in the Kurdistan Region. Visitors browse products, follow sellers, like and share items, add to a cart and place a simulated cash-on-delivery order. A seller dashboard lets makers add products and see orders. Similar to Etsy mixed with Instagram shops.">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--text:#2b2118;--mute:#7a6a5b;--line:#e6dccf;--accent:#c2562d;--accent2:#2f6b4f;--chip:#f1e8dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1713;--card:#272019;--text:#f3ece4;--mute:#b3a496;--line:#3a3028;--accent:#e57a4e;--accent2:#6fc19a;--chip:#352b22;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1713;--card:#272019;--text:#f3ece4;--mute:#b3a496;--line:#3a3028;--accent:#e57a4e;--accent2:#6fc19a;--chip:#352b22;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.45}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+.bar{max-width:1000px;margin:auto;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.25rem;color:var(--accent)}
+nav{display:flex;gap:6px;margin-left:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--text);padding:7px 12px;border-radius:999px}
+button.on,button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1000px;margin:auto;padding:14px}
+.hero{background:var(--chip);border-radius:14px;padding:18px;margin-bottom:14px}
+.hero h1{margin:0 0 4px;font-size:1.4rem}.hero p{margin:0;color:var(--mute)}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);width:100%}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.filters input{flex:1 1 200px}.filters select{flex:0 1 180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.ico{font-size:2.6rem;background:var(--chip);border-radius:10px;text-align:center;padding:12px}
+.mute{color:var(--mute);font-size:.88rem}.price{font-weight:700;color:var(--accent2)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sp{margin-left:auto}
+.tag{background:var(--chip);border-radius:999px;padding:2px 8px;font-size:.78rem}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.wrap{overflow-x:auto}.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+h2{margin:6px 0 12px}label{display:block;margin:8px 0 3px;font-size:.9rem}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="logo">🤲 DestBazar</span>
+<nav><button data-v="shop" class="on">Shop</button><button data-v="sellers">Makers</button><button data-v="cart">Cart (<span id="cc">0</span>)</button><button data-v="dash">Seller</button></nav></div></header>
+<main id="app"></main><div class="toast" id="toast"></div>
+<script>
+var sellers=[
+{id:1,name:"Dilan’s Kitchen",city:"Sulaymaniyah",bio:"Home-cooked Kurdish dishes, made fresh to order.",f:312},
+{id:2,name:"Zagros Crafts",city:"Erbil",bio:"Hand-woven rugs, jewelry and traditional clothing.",f:540},
+{id:3,name:"Sheno Sweets",city:"Duhok",bio:"Baklava, kleicha and custom cakes for events.",f:228}];
+var products=[
+{id:1,s:1,n:"Dolma Family Tray",c:"Food",p:15000,e:"🥘",l:48,d:"Serves 4–5. Order 1 day ahead."},
+{id:2,s:1,n:"Kubba Halab (12 pcs)",c:"Food",p:12000,e:"🧆",l:35,d:"Frozen, ready to fry."},
+{id:3,s:2,n:"Hand-woven Kilim Rug",c:"Handmade",p:85000,e:"🧶",l:77,d:"120×80 cm, natural dyes."},
+{id:4,s:2,n:"Silver Filigree Bracelet",c:"Handmade",p:32000,e:"📿",l:21,d:"Traditional pattern, handmade."},
+{id:5,s:3,n:"Pistachio Baklava Box",c:"Sweets",p:18000,e:"🍯",l:90,d:"24 pieces, gift packaging."},
+{id:6,s:3,n:"Custom Birthday Cake",c:"Sweets",p:40000,e:"🎂",l:64,d:"Choose flavour and message."},
+{id:7,s:1,n:"Homemade Pickles Jar",c:"Food",p:6000,e:"🥒",l:12,d:"No preservatives."},
+{id:8,s:2,n:"Embroidered Kurdish Scarf",c:"Handmade",p:22000,e:"🧣",l:30,d:"Cotton, hand embroidered."}];
+var cart={},orders=[],liked={},followed={},view="shop",q="",cat="All";
+function $(i){return document.getElementById(i)}
+function sel(id){return sellers.filter(function(x){return x.id==id})[0]}
+function iqd(n){return n.toLocaleString("en-US")+" IQD"}
+function toast(t){var e=$("toast");e.textContent=t;e.style.display="block";setTimeout(function(){e.style.display="none"},1800)}
+function cnt(){var n=0;for(var k in cart)n+=cart[k];$("cc").textContent=n}
+function go(v){view=v;document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.v==v?"on":""});render()}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
+function add(id){cart[id]=(cart[id]||0)+1;cnt();toast("Added to cart")}
+function like(id){var p=products.filter(function(x){return x.id==id})[0];liked[id]=!liked[id];p.l+=liked[id]?1:-1;render()}
+function share(id){var p=products.filter(function(x){return x.id==id})[0];var t=p.n+" by "+sel(p.s).name+" on DestBazar";
+ try{navigator.clipboard.writeText(t);toast("Share text copied")}catch(e){toast("Share: "+t)}}
+function follow(id){followed[id]=!followed[id];sel(id).f+=followed[id]?1:-1;render()}
+function pcard(p){return '<div class="card"><div class="ico">'+p.e+'</div><b>'+p.n+'</b><span class="mute">by '+sel(p.s).name+' · '+sel(p.s).city+'</span><span class="mute">'+p.d+'</span><div class="row"><span class="tag">'+p.c+'</span><span class="price sp">'+iqd(p.p)+'</span></div><div class="row"><button onclick="like('+p.id+')">'+(liked[p.id]?"❤️":"🤍")+' '+p.l+'</button><button onclick="share('+p.id+')">Share</button><button class="pri sp" onclick="add('+p.id+')">Add</button></div></div>'}
+function shop(){var cats=["All","Food","Handmade","Sweets"];
+ var list=products.filter(function(p){return (cat=="All"||p.c==cat)&&(p.n+sel(p.s).name).toLowerCase().indexOf(q.toLowerCase())>-1});
+ return '<div class="hero"><h1>Buy directly from local makers</h1><p>Home kitchens and handmade crafts from across Kurdistan. Follow your favourite makers, order in a few taps, pay cash on delivery.</p></div><div class="filters"><input id="qi" placeholder="Search products or makers…" value="'+q+'"><select id="ci">'+cats.map(function(c){return '<option'+(c==cat?" selected":"")+'>'+c+'</option>'}).join("")+'</select></div><div class="grid">'+(list.map(pcard).join("")||"<p class='mute'>No products found.</p>")+'</div>'}
+function sellersV(){return '<h2>Makers</h2><div class="grid">'+sellers.map(function(s){return '<div class="card"><b>'+s.name+'</b><span class="mute">'+s.city+'</span><span>'+s.bio+'</span><span class="mute">'+products.filter(function(p){return p.s==s.id}).length+' products · '+s.f+' followers</span><button class="'+(followed[s.id]?"on":"")+'" onclick="follow('+s.id+')">'+(followed[s.id]?"Following ✓":"Follow")+'</button></div>'}).join("")+'</div>'}
+function cartV(){var ks=Object.keys(cart);if(!ks.length)return '<h2>Your cart</h2><p class="mute">Your cart is empty.</p>';var tot=0;
+ var rows=ks.map(function(k){var p=products.filter(function(x){return x.id==k})[0];var sub=p.p*cart[k];tot+=sub;return '<tr><td>'+p.e+' '+p.n+'</td><td>×'+cart[k]+'</td><td>'+iqd(sub)+'</td><td><button onclick="delete cart['+k+'];cnt();render()">✕</button></td></tr>'}).join("");
+ return '<h2>Your cart</h2><div class="wrap"><table>'+rows+'<tr><th colspan="2">Total</th><th colspan="2">'+iqd(tot)+'</th></tr></table></div><div class="card" style="margin-top:12px"><b>Checkout (simulated)</b><label>Full name</label><input id="nm"><label>Phone</label><input id="ph" inputmode="tel"><label>Delivery address</label><input id="ad"><label>Payment</label><select><option>Cash on delivery</option></select><button class="pri" style="margin-top:10px" onclick="place('+tot+')">Place order</button></div>'}
+function place(t){var n=$("nm").value.trim(),p=$("ph").value.trim(),a=$("ad").value.trim();if(!n||!p||!a){toast("Please fill in all fields");return}
+ orders.push({id:1001+orders.length,n:n,t:t,st:"New",items:Object.keys(cart).length});cart={};cnt();toast("Order placed! The maker will contact you.");go("dash")}
+function dash(){return '<h2>Seller dashboard (demo)</h2><div class="card"><b>Add a product</b><label>Name</label><input id="an"><label>Price (IQD)</label><input id="ap" type="number"><label>Category</label><select id="ac"><option>Food</option><option>Handmade</option><option>Sweets</option></select><button class="pri" style="margin-top:10px" onclick="addp()">Publish product</button></div><h2 style="margin-top:18px">Incoming orders</h2>'+(orders.length?'<div class="wrap"><table><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th></tr>'+orders.map(function(o,i){return '<tr><td>'+o.id+'</td><td>'+o.n+'</td><td>'+iqd(o.t)+'</td><td><button onclick="orders['+i+'].st=orders['+i+'].st==\'New\'?\'Preparing\':orders['+i+'].st==\'Preparing\'?\'Delivered\':\'New\';render()">'+o.st+'</button></td></tr>'}).join("")+'</table></div>':'<p class="mute">No orders yet. Place one from the cart.</p>')}
+function addp(){var n=$("an").value.trim(),p=+$("ap").value;if(!n||!p){toast("Enter a name and price");return}
+ products.unshift({id:Date.now(),s:1,n:n,c:$("ac").value,p:p,e:"🆕",l:0,d:"New product from Dilan’s Kitchen."});toast("Product published");go("shop")}
+function render(){var a=$("app");a.innerHTML={shop:shop,sellers:sellersV,cart:cartV,dash:dash}[view]();
+ if(view=="shop"){$("qi").oninput=function(e){q=e.target.value;var p=e.target.selectionStart;render();$("qi").focus();$("qi").setSelectionRange(p,p)};$("ci").onchange=function(e){cat=e.target.value;render()}}}
+render();
+</script>
+</body>
+</html>
